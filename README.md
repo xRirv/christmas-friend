@@ -7,18 +7,25 @@ Built for AWS Winter Hacks by team APNBF5.
 
 ## Run locally
 
-Needs Java 21 and Docker. Start Postgres, Redis and Kafka:
+Needs Java 21, Node 22+ and Docker. One command starts everything:
 
-    docker compose -f infra/docker-compose.dev.yml up -d --wait
+    ./infra/dev.sh
 
-Run the backend on http://localhost:8080 (use your own Cognito values to sign in):
+Then open http://localhost:5173. Locally, a small dev login (`infra/dev-login`) stands in for
+Amazon Cognito: type any name to become that user. To try a whole group on one computer, use a
+different browser profile or private window for each person. The dev login has no passwords and
+listens on 127.0.0.1 only. It is never part of the production stack.
 
-    cd backend
-    export DB_URL=jdbc:postgresql://localhost:5432/app DB_USER=app DB_PASS=change-me
-    export REDIS_HOST=localhost REDIS_PASSWORD=change-me KAFKA_BOOTSTRAP=localhost:29092
-    export COGNITO_ISSUER=https://cognito-idp.ap-south-1.amazonaws.com/ap-south-1_XXXXXXX
-    export COGNITO_CLIENT_ID=xxxxxxxxxxxxxxxx
-    ./mvnw spring-boot:run
+## Production-like stack
+
+Nginx serves the React build and proxies `/api` to Spring Boot. Only nginx publishes a port.
+
+    cp .env.example .env      # then fill in real values
+    docker compose --env-file .env -f infra/docker-compose.yml up -d --build --wait
+
+Add `--profile local-db` to run Postgres in a container instead of using Amazon RDS. With
+`ORIGIN_CHECK=on`, nginx rejects requests that lack the `X-Origin-Verify` header, which
+API Gateway adds. The `VITE_*` values are built into the page, so rebuild after changing them.
 
 ## Tests
 
@@ -26,7 +33,11 @@ Run the backend on http://localhost:8080 (use your own Cognito values to sign in
     ./mvnw test                   # fast, no Docker
     ./mvnw verify -Pintegration   # also the full flow on Testcontainers
 
-Coverage report: `backend/target/site/jacoco/index.html`.
+    cd frontend
+    npm test -- --run
+    npm run lint
+
+Backend coverage report: `backend/target/site/jacoco/index.html`.
 
 ## Future work
 
