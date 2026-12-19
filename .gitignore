@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+*.pem
+target/
+node_modules/
+dist/
+coverage/
+.idea/*
+!.idea/runConfigurations/
+*.iml
+.vscode/
+.DS_Store
