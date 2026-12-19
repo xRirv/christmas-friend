@@ -1,0 +1,109 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { Link, useParams } from 'react-router'
+import { useApi } from '../api'
+import { MemberList } from '../components/MemberList'
+import { RevealCard } from '../components/RevealCard'
+import { WishlistEditor } from '../components/WishlistEditor'
+import { ErrorNote, InviteTag, Loading, StatusBadge } from '../components/ui'
+import { formatDate, formatInr } from '../format'
+import type { Group, GroupStatus } from '../types'
+
+const MIN_MEMBERS = 3
+const DRAW_POLL_MS = 2_000
+const GROUP_POLL_MS = 10_000
+
+export function GroupPage() {
+  const { id = '' } = useParams()
+  const api = useApi()
+  const queryClient = useQueryClient()
+  const groupQuery = useQuery({
+    queryKey: ['group', id],
+    queryFn: () => api.getGroup(id),
+    // Picks up new members, and the draw starting, while people wait on this page.
+    refetchInterval: (q) => (q.state.data?.status === 'DRAWN' ? false : GROUP_POLL_MS),
+  })
+  const stored = groupQuery.data?.status
+  const drawQuery = useQuery({
+    queryKey: ['status', id],
+    queryFn: () => api.getStatus(id),
+    enabled: stored === 'DRAWING' || stored === 'FAILED',
+    refetchInterval: (q) => {
+      const latest = q.state.data?.status
+      return latest === 'DRAWN' || latest === 'FAILED' ? false : DRAW_POLL_MS
+    },
+  })
+  // The group view is cached on the server, so during a draw the status endpoint has the final word.
+  const status = stored === 'DRAWING' ? (drawQuery.data?.status ?? stored) : stored
+
+  useEffect(() => {
+    if (status === 'DRAWN' || status === 'FAILED') void queryClient.invalidateQueries({ queryKey: ['groups'] })
+  }, [status, queryClient])
+
+  if (groupQuery.isPending) return <main><Loading>Loading the group…</Loading></main>
+  if (!groupQuery.data || !status) {
+    return <main><ErrorNote error={groupQuery.error} /><Link to="/">Back to my groups</Link></main>
+  }
+  const group: Group = { ...groupQuery.data, status }
+
+  return (
+    <main>
+      <Link className="back" to="/">My groups</Link>
+      <div className="page-head">
+        <div>
+          <h1>{group.name}</h1>
+          <p className="meta">{formatDate(group.exchangeDate)} · Budget {formatInr(group.budgetInr)}</p>
+        </div>
+        <StatusBadge status={status} />
+      </div>
+      {status === 'DRAWN' ? <RevealCard groupId={id} />
+        : <DrawPanel group={group} status={status} failureReason={drawQuery.data?.failureReason} />}
+      <div className="columns">
+        <WishlistEditor groupId={id} />
+        <MemberList group={group} />
+      </div>
+    </main>
+  )
+}
+
+function DrawPanel({ group, status, failureReason }: { group: Group; status: GroupStatus; failureReason?: string }) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  const draw = useMutation({
+    mutationFn: () => api.startDraw(group.id),
+    onSuccess: async () => {
+      await queryClient.cancelQueries({ queryKey: ['group', group.id] })
+      // Forget the result of an earlier failed draw before polling the new one.
+      queryClient.removeQueries({ queryKey: ['status', group.id] })
+      queryClient.setQueryData<Group>(['group', group.id], (old) => old && { ...old, status: 'DRAWING' })
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: ['group', group.id] }),
+  })
+
+  if (status === 'DRAWING') {
+    return <section className="panel draw"><Loading>Drawing names. This takes a few seconds…</Loading></section>
+  }
+  if (!group.isOwner) {
+    return (
+      <section className="panel draw">
+        <p>{status === 'FAILED' ? 'The draw didn’t work. Your organiser can try again.'
+          : 'Waiting for your organiser to draw names. Add your wishlist in the meantime.'}</p>
+      </section>
+    )
+  }
+  const missing = MIN_MEMBERS - group.memberCount
+  return (
+    <section className="panel draw">
+      {status === 'OPEN' && <InviteTag group={group} />}
+      <div className="draw-action">
+        {status === 'FAILED' && <p className="error-note">{failureReason ?? 'The draw failed.'}</p>}
+        <p>{missing > 0 ? `You need ${missing} more ${missing === 1 ? 'person' : 'people'} before you can draw.`
+          : 'Once you draw, nobody else can join. You won’t see anyone’s match but your own.'}</p>
+        <button type="button" disabled={missing > 0 || draw.isPending} onClick={() => draw.mutate()}>
+          {status === 'FAILED' ? 'Draw again' : 'Draw names'}
+        </button>
+        <ErrorNote error={draw.error} />
+      </div>
+    </section>
+  )
+}

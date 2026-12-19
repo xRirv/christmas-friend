@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
+!.env.devlogin
 *.pem
 target/
 node_modules/
