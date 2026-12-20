@@ -1,7 +1,8 @@
 import type { InputHTMLAttributes, ReactNode } from 'react'
 import { useState } from 'react'
-import { inviteMessage } from '../format'
+import { dateParts, inviteMessage } from '../format'
 import type { Group, GroupStatus } from '../types'
+import { Icon } from './Icon'
 
 const STATUS_LABEL: Record<GroupStatus, string> = {
   OPEN: 'Open to join',
@@ -40,8 +41,21 @@ export function Field({ id, label, hint, error, ...input }: FieldProps) {
   )
 }
 
-/** The join code on a gift tag, with a message ready to paste into a class or hostel chat. */
-export function InviteTag({ group }: { group: Group }) {
+export function DateTile({ date }: { date: string }) {
+  const { day, month } = dateParts(date)
+  return <span className="date-tile" aria-hidden="true"><span>{month}</span><strong>{day}</strong></span>
+}
+
+/** Initials on one of five tints, chosen by name so a person keeps the same colour. */
+export function Avatar({ name }: { name: string }) {
+  const words = name.trim().split(/\s+/)
+  const initials = [words[0], words.length > 1 ? words[words.length - 1] : ''].map((w) => [...w][0] ?? '').join('')
+  const tint = [...name].reduce((sum, c) => sum + (c.codePointAt(0) ?? 0), 0) % 5
+  return <span className={`avatar tint-${tint}`} aria-hidden="true">{initials.toUpperCase()}</span>
+}
+
+/** The join code, with a message ready to paste into a class or hostel chat. */
+export function InviteCard({ group }: { group: Group }) {
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle')
   const message = inviteMessage(group)
 
@@ -56,11 +70,12 @@ export function InviteTag({ group }: { group: Group }) {
 
   return (
     <div className="invite">
-      <div className="tag">
-        <span className="tag-label">Join code</span>
+      <div className="code-box">
+        <span className="hint">Join code</span>
         <strong className="join-code">{group.joinCode}</strong>
       </div>
       <button type="button" className="secondary" onClick={() => void copyMessage()}>
+        <Icon name={copy === 'copied' ? 'check' : 'copy'} />
         {copy === 'copied' ? 'Invite message copied' : 'Copy invite message'}
       </button>
       {copy === 'failed' && (

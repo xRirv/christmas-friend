@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import { ApiError, useApi } from '../api'
-import { ErrorNote, Field, InviteTag } from '../components/ui'
+import { Icon } from '../components/Icon'
+import { ErrorNote, Field, InviteCard } from '../components/ui'
 import { todayInIndia } from '../format'
 import type { CreateGroupInput } from '../types'
 
@@ -48,22 +49,31 @@ export function CreateGroupPage() {
   if (create.data) {
     return (
       <main className="narrow">
-        <h1>{create.data.name} is ready</h1>
-        <p>Send this code to everyone who’s taking part. You’re already in.</p>
-        <InviteTag group={create.data} />
-        <Link className="button" to={`/groups/${create.data.id}`}>Go to the group</Link>
+        <div className="card success">
+          <span className="success-mark"><Icon name="check" size={24} /></span>
+          <h1>{create.data.name} is ready</h1>
+          <p className="lede">Share the code with everyone who’s taking part. You’re already in.</p>
+          <InviteCard group={create.data} />
+          <Link className="button" to={`/groups/${create.data.id}`}>Go to the group<Icon name="arrow" /></Link>
+        </div>
       </main>
     )
   }
 
   return (
     <main className="narrow">
-      <h1>Create a group</h1>
-      <form onSubmit={submit} noValidate>
+      <Link className="back" to="/"><Icon name="back" size={16} />My groups</Link>
+      <div>
+        <h1>Create a group</h1>
+        <p className="lede">Set the basics. You’ll get a code to share.</p>
+      </div>
+      <form className="card" onSubmit={submit} noValidate>
         <Field id="name" label="Group name" placeholder="CSE-B 2027" maxLength={60} error={errors.name} />
-        <Field id="budgetInr" label="Gift budget (₹)" type="number" inputMode="numeric" min={100} max={10000}
-          defaultValue={500} error={errors.budgetInr} />
-        <Field id="exchangeDate" label="Exchange date" type="date" min={todayInIndia()} error={errors.exchangeDate} />
+        <div className="field-pair">
+          <Field id="budgetInr" label="Gift budget (₹)" type="number" inputMode="numeric" min={100} max={10000}
+            defaultValue={500} error={errors.budgetInr} />
+          <Field id="exchangeDate" label="Exchange date" type="date" min={todayInIndia()} error={errors.exchangeDate} />
+        </div>
         <Field id="displayName" label="Your name" maxLength={40} autoComplete="name" hint="Shown to the group."
           error={errors.displayName} />
         <ErrorNote error={create.error} />

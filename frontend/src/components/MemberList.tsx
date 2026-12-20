@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useApi } from '../api'
 import type { Group } from '../types'
-import { ErrorNote } from './ui'
+import { Avatar, ErrorNote } from './ui'
 
 export function MemberList({ group }: { group: Group }) {
   const api = useApi()
@@ -19,7 +19,7 @@ export function MemberList({ group }: { group: Group }) {
   const canRemove = group.isOwner && group.status === 'OPEN' && me.isSuccess
 
   return (
-    <section className="panel">
+    <section className="card">
       <h2>{group.memberCount} {group.memberCount === 1 ? 'person' : 'people'} in</h2>
       <ErrorNote error={remove.error} />
       <ul className="member-list">
@@ -27,7 +27,7 @@ export function MemberList({ group }: { group: Group }) {
           const isMe = m.id === me.data?.id
           return (
             <li key={m.id}>
-              <span>{m.displayName}{isMe && <span className="hint"> (you)</span>}</span>
+              <span className="person"><Avatar name={m.displayName} /><span>{m.displayName}{isMe && <span className="hint"> (you)</span>}</span></span>
               {canRemove && !isMe && (confirming === m.id ? (
                 <span className="actions">
                   <button type="button" className="link danger" disabled={remove.isPending}

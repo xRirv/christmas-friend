@@ -2,8 +2,9 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useApi } from '../api'
-import { ErrorNote, Loading, StatusBadge } from '../components/ui'
-import { formatDate, formatInr } from '../format'
+import { Icon } from '../components/Icon'
+import { DateTile, ErrorNote, Loading, StatusBadge } from '../components/ui'
+import { countdown, formatInr } from '../format'
 
 export function GroupsPage() {
   const api = useApi()
@@ -14,30 +15,45 @@ export function GroupsPage() {
     placeholderData: keepPreviousData,
   })
 
+  const isEmpty = groups.data?.page.totalElements === 0
+
   return (
     <main>
       <div className="page-head">
         <h1>My groups</h1>
-        <div className="actions">
-          <Link className="button" to="/new">Create group</Link>
-          <Link className="button secondary" to="/join">Join with code</Link>
-        </div>
+        {!isEmpty && (
+          <div className="actions">
+            <Link className="button secondary" to="/join">Join with code</Link>
+            <Link className="button" to="/new">Create group</Link>
+          </div>
+        )}
       </div>
       <ErrorNote error={groups.error} />
       {groups.isPending && <Loading>Loading your groups…</Loading>}
-      {groups.data?.content.length === 0 && (
-        <p className="empty">You’re not in a group yet. Create one for your class, or join with a code someone sent you.</p>
+      {isEmpty && (
+        <section className="card empty">
+          <span className="empty-mark"><Icon name="gift" size={28} /></span>
+          <h2>You’re not in a group yet</h2>
+          <p className="lede">Start one for your class, hostel or team, or join with a code someone sent you.</p>
+          <div className="actions">
+            <Link className="button" to="/new">Create group</Link>
+            <Link className="button secondary" to="/join">Join with code</Link>
+          </div>
+        </section>
       )}
       <ul className="group-list">
         {groups.data?.content.map((g) => (
           <li key={g.id}>
             <Link to={`/groups/${g.id}`}>
-              <span className="group-name">{g.name}</span>
-              <StatusBadge status={g.status} />
-              <span className="meta">
-                {formatDate(g.exchangeDate)} · {formatInr(g.budgetInr)} · {g.memberCount}{' '}
-                {g.memberCount === 1 ? 'person' : 'people'}{g.isOwner && ' · You organise this'}
+              <DateTile date={g.exchangeDate} />
+              <span className="group-text">
+                <span className="group-name">{g.name}</span>
+                <span className="hint">
+                  {countdown(g.exchangeDate)} · {formatInr(g.budgetInr)} · {g.memberCount}{' '}
+                  {g.memberCount === 1 ? 'person' : 'people'}{g.isOwner && ' · Organiser'}
+                </span>
               </span>
+              <StatusBadge status={g.status} />
             </Link>
           </li>
         ))}

@@ -47,7 +47,10 @@ test('drawing polls the status and then reveals only the recipient', async () =>
   show()
   fireEvent.click(await screen.findByRole('button', { name: 'Draw names' }))
   await screen.findByText(/Drawing names\. This takes/)
-  await screen.findByRole('heading', { name: 'Ravi' })
+  const reveal = await screen.findByRole('button', { name: 'Reveal my match' })
+  expect(screen.queryByText('Filter coffee')).toBeNull()
+  fireEvent.click(reveal)
+  screen.getByRole('heading', { name: 'Ravi' })
   screen.getByText('Filter coffee')
 })
 
