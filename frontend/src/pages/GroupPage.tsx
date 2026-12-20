@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { useApi } from '../api'
 import { MemberList } from '../components/MemberList'
 import { RevealCard } from '../components/RevealCard'
+import { Shuffle } from '../components/Shuffle'
 import { WishlistEditor } from '../components/WishlistEditor'
 import { ErrorNote, InviteCard, Loading, StatusBadge } from '../components/ui'
 import { countdown, formatDate, formatInr } from '../format'
@@ -91,6 +92,7 @@ function DrawPanel({ group, status, failureReason }: { group: Group; status: Gro
     return (
       <section className="draw">
         <h2>Drawing names</h2>
+        <Shuffle names={group.members.map((m) => m.displayName)} />
         <div className="progress" aria-hidden="true" />
         <p className="lede" role="status">Drawing names. This takes a few seconds.</p>
       </section>

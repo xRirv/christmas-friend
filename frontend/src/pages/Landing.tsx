@@ -1,6 +1,8 @@
 import { useAuth } from 'react-oidc-context'
 import { useSignIn } from '../auth'
 import { DrawDemo } from '../components/DrawDemo'
+import { Brand, PixelArt } from '../components/PixelArt'
+import { SnowToggle } from '../components/Snow'
 import { ErrorNote } from '../components/ui'
 
 export function Landing() {
@@ -9,9 +11,12 @@ export function Landing() {
   return (
     <div className="landing">
       <div className="hero">
-        <header className="landing-bar">
-          <span className="brand">Christmas Friend</span>
-          <button type="button" className="link" onClick={() => void signIn()}>Sign in</button>
+        <header className="topbar">
+          <div className="topbar-inner">
+            <span className="brand"><Brand /></span>
+            <SnowToggle />
+            <button type="button" className="link" onClick={() => void signIn()}>Sign in</button>
+          </div>
         </header>
         <div className="hero-body">
           <div className="hero-text">
@@ -25,6 +30,15 @@ export function Landing() {
             <ErrorNote error={auth.error ? new Error('Sign-in did not finish. Please try again.') : null} />
           </div>
           <DrawDemo />
+        </div>
+        <div className="scene">
+          <PixelArt name="tree" size={5} />
+          <PixelArt name="tree" size={3} />
+          <PixelArt name="snowman" size={4} />
+          <PixelArt name="gift" size={2} />
+          <PixelArt name="cane" size={4} className="scene-right" />
+          <PixelArt name="tree" size={4} />
+          <PixelArt name="tree" size={6} />
         </div>
       </div>
       <main>

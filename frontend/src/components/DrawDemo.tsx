@@ -16,13 +16,14 @@ function drawLoop(): Map<string, string> {
 /** A draw visitors can try before signing in. Runs in the browser with made-up people. */
 export function DrawDemo() {
   const [pairs, setPairs] = useState(drawLoop)
+  const [round, setRound] = useState(0)
   const [viewer, setViewer] = useState(PEOPLE[0])
   return (
     <section className="demo" aria-label="Try a sample draw">
       <p className="demo-caption">A sample draw. Pick a person to see what they see.</p>
       <table>
         <thead><tr><th scope="col">Name</th><th scope="col">Is gifting</th></tr></thead>
-        <tbody>
+        <tbody key={round} className={round > 0 ? 'is-drawn' : undefined}>
           {PEOPLE.map((name) => (
             <tr key={name} className={name === viewer ? 'is-viewer' : undefined}>
               <th scope="row">
@@ -35,7 +36,7 @@ export function DrawDemo() {
       </table>
       <div className="demo-foot">
         <p aria-live="polite">{viewer} is gifting {pairs.get(viewer)}.</p>
-        <button type="button" className="link" onClick={() => setPairs(drawLoop())}>Draw again</button>
+        <button type="button" className="link" onClick={() => { setPairs(drawLoop()); setRound(round + 1) }}>Draw again</button>
       </div>
     </section>
   )

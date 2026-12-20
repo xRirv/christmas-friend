@@ -4,6 +4,8 @@ import { useAuth } from 'react-oidc-context'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { ApiError } from './api'
 import { useSignOut } from './auth'
+import { Brand } from './components/PixelArt'
+import { Snow, SnowToggle } from './components/Snow'
 import { Loading } from './components/ui'
 import { CreateGroupPage } from './pages/CreateGroupPage'
 import { GroupPage } from './pages/GroupPage'
@@ -34,16 +36,18 @@ export function App() {
   })
 
   if (auth.isLoading) return <main><Loading>Signing you in…</Loading></main>
-  if (!auth.isAuthenticated) return <Landing />
+  if (!auth.isAuthenticated) return <><Snow /><Landing /></>
   const email = auth.user?.profile.email ?? 'Signed in'
 
   return (
     <QueryClientProvider client={queryClient}>
+      <Snow />
       <BrowserRouter>
         <header className="topbar">
           <div className="topbar-inner">
-            <Link to="/" className="brand">Christmas Friend</Link>
+            <Link to="/" className="brand"><Brand /></Link>
             <span className="who">{email}</span>
+            <SnowToggle />
             <button type="button" className="link" onClick={() => void signOut()}>Sign out</button>
           </div>
         </header>

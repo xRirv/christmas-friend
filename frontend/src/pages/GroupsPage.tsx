@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useApi } from '../api'
+import { PixelArt } from '../components/PixelArt'
 import { ErrorNote, Loading, StatusBadge } from '../components/ui'
 import { formatDate, formatInr } from '../format'
 
@@ -31,6 +32,7 @@ export function GroupsPage() {
       {groups.isPending && <Loading>Loading your groups…</Loading>}
       {isEmpty && (
         <section className="empty">
+          <PixelArt name="snowman" size={6} />
           <h2>You’re not in a group yet</h2>
           <p className="lede">Start one for your class, hostel or team, or join with a code someone sent you.</p>
           <div className="actions">

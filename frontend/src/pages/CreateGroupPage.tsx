@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import { ApiError, useApi } from '../api'
+import { PixelArt } from '../components/PixelArt'
 import { ErrorNote, Field, InviteCard } from '../components/ui'
 import { todayInIndia } from '../format'
 import type { CreateGroupInput } from '../types'
@@ -49,6 +50,7 @@ export function CreateGroupPage() {
     return (
       <main className="narrow">
         <div className="success">
+          <PixelArt name="gift" size={6} />
           <h1>{create.data.name} is ready</h1>
           <p className="lede">Share the code with everyone who’s taking part. You’re already in.</p>
           <InviteCard group={create.data} />
