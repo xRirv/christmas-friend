@@ -1,0 +1,15 @@
+# Added on EC2, on top of docker-compose.yml: sends container logs to CloudWatch Logs.
+# The instance role grants access, so there are no AWS keys on the server.
+x-logging: &cloudwatch
+  logging:
+    driver: awslogs
+    options:
+      awslogs-region: ${AWS_REGION:?}
+      awslogs-group: /christmas-friend
+      awslogs-create-group: "true"
+      tag: "{{.Name}}"
+services:
+  nginx: *cloudwatch
+  backend: *cloudwatch
+  redis: *cloudwatch
+  kafka: *cloudwatch
