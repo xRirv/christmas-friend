@@ -5,11 +5,37 @@ write a wishlist, and get a fair, secret draw. Not even the organiser sees the p
 
 Built for AWS Winter Hacks by team APNBF5.
 
+**Live site:** https://0516rqy356.execute-api.ap-south-1.amazonaws.com
+
+## How it works
+
+1. The organiser creates a group and shares a 6-character join code.
+2. Members sign in, join with the code and write a wishlist.
+3. The organiser presses Draw. A Kafka consumer assigns everyone in one random cycle, so nobody
+   draws themselves. Each person can only ever see their own recipient.
+
+## AWS architecture
+
+    Browser -> API Gateway (HTTPS) -> EC2: nginx -> React build
+                                                 -> /api -> Spring Boot -> RDS PostgreSQL
+                                                                        -> Redis, Kafka (containers)
+
+| Service | What it does here |
+|---|---|
+| API Gateway | Public HTTPS address, throttling, and the secret header that nginx requires |
+| EC2 | Runs the Docker stack; no SSH, administered through Systems Manager |
+| RDS (PostgreSQL 16) | The database; only the EC2 security group can reach it |
+| Cognito | Sign-up, login and the tokens that the backend verifies |
+| CloudWatch Logs | Logs from every container, in the `/christmas-friend` log group |
+| Systems Manager | Deployments, and encrypted storage for passwords (Parameter Store) |
+
+To deploy the latest `main`, run `infra/aws/publish.sh` in AWS CloudShell.
+
 ## Run locally
 
 Needs Java 21, Node 22+ and Docker. One command starts everything:
 
-    ./infra/dev.sh
+    ./infra/dev.sh              # or: ./infra/dev.sh --cognito, with your pool in .env.cognito
 
 Then open http://localhost:5173. Locally, a small dev login (`infra/dev-login`) stands in for
 Amazon Cognito: type any name to become that user. To try a whole group on one computer, use a
