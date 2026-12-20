@@ -1,8 +1,9 @@
 import { useAuth } from 'react-oidc-context'
 import { useSignIn } from '../auth'
 import { DrawDemo } from '../components/DrawDemo'
-import { Brand, PixelArt } from '../components/PixelArt'
+import { Brand } from '../components/PixelArt'
 import { SnowToggle } from '../components/Snow'
+import { WinterScene } from '../components/WinterScene'
 import { ErrorNote } from '../components/ui'
 
 export function Landing() {
@@ -31,15 +32,7 @@ export function Landing() {
           </div>
           <DrawDemo />
         </div>
-        <div className="scene">
-          <PixelArt name="tree" size={5} />
-          <PixelArt name="tree" size={3} />
-          <PixelArt name="snowman" size={4} />
-          <PixelArt name="gift" size={2} />
-          <PixelArt name="cane" size={4} className="scene-right" />
-          <PixelArt name="tree" size={4} />
-          <PixelArt name="tree" size={6} />
-        </div>
+        <WinterScene />
       </div>
       <main>
         <section className="split">
