@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useApi } from '../api'
 import type { Group } from '../types'
-import { Avatar, ErrorNote } from './ui'
+import { ErrorNote, Redacted } from './ui'
 
 export function MemberList({ group }: { group: Group }) {
   const api = useApi()
@@ -16,18 +16,21 @@ export function MemberList({ group }: { group: Group }) {
       return queryClient.invalidateQueries({ queryKey: ['group', group.id] })
     },
   })
+  const drawn = group.status === 'DRAWN'
   const canRemove = group.isOwner && group.status === 'OPEN' && me.isSuccess
 
   return (
-    <section className="card">
+    <section className="block">
       <h2>{group.memberCount} {group.memberCount === 1 ? 'person' : 'people'} in</h2>
+      {drawn && <p className="hint">You can’t see who anyone else is gifting, and they can’t see yours.</p>}
       <ErrorNote error={remove.error} />
       <ul className="member-list">
         {group.members.map((m) => {
           const isMe = m.id === me.data?.id
           return (
             <li key={m.id}>
-              <span className="person"><Avatar name={m.displayName} /><span>{m.displayName}{isMe && <span className="hint"> (you)</span>}</span></span>
+              <span className="person">{m.displayName}{isMe && <span className="hint"> (you)</span>}</span>
+              {drawn && !isMe && <Redacted />}
               {canRemove && !isMe && (confirming === m.id ? (
                 <span className="actions">
                   <button type="button" className="link danger" disabled={remove.isPending}

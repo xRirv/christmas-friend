@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import { ApiError, useApi } from '../api'
-import { Icon } from '../components/Icon'
 import { ErrorNote, Field, InviteCard } from '../components/ui'
 import { todayInIndia } from '../format'
 import type { CreateGroupInput } from '../types'
@@ -49,12 +48,11 @@ export function CreateGroupPage() {
   if (create.data) {
     return (
       <main className="narrow">
-        <div className="card success">
-          <span className="success-mark"><Icon name="check" size={24} /></span>
+        <div className="success">
           <h1>{create.data.name} is ready</h1>
           <p className="lede">Share the code with everyone who’s taking part. You’re already in.</p>
           <InviteCard group={create.data} />
-          <Link className="button" to={`/groups/${create.data.id}`}>Go to the group<Icon name="arrow" /></Link>
+          <Link className="button" to={`/groups/${create.data.id}`}>Go to the group</Link>
         </div>
       </main>
     )
@@ -62,12 +60,12 @@ export function CreateGroupPage() {
 
   return (
     <main className="narrow">
-      <Link className="back" to="/"><Icon name="back" size={16} />My groups</Link>
+      <Link className="back" to="/">My groups</Link>
       <div>
         <h1>Create a group</h1>
-        <p className="lede">Set the basics. You’ll get a code to share.</p>
+        <p className="lede">You’ll get a join code to send to everyone else.</p>
       </div>
-      <form className="card" onSubmit={submit} noValidate>
+      <form onSubmit={submit} noValidate>
         <Field id="name" label="Group name" placeholder="CSE-B 2027" maxLength={60} error={errors.name} />
         <div className="field-pair">
           <Field id="budgetInr" label="Gift budget (₹)" type="number" inputMode="numeric" min={100} max={10000}

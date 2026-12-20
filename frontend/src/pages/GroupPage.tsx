@@ -5,7 +5,6 @@ import { useApi } from '../api'
 import { MemberList } from '../components/MemberList'
 import { RevealCard } from '../components/RevealCard'
 import { WishlistEditor } from '../components/WishlistEditor'
-import { Icon } from '../components/Icon'
 import { ErrorNote, InviteCard, Loading, StatusBadge } from '../components/ui'
 import { countdown, formatDate, formatInr } from '../format'
 import type { Group, GroupStatus } from '../types'
@@ -49,14 +48,13 @@ export function GroupPage() {
 
   return (
     <main>
-      <Link className="back" to="/"><Icon name="back" size={16} />My groups</Link>
+      <Link className="back" to="/">My groups</Link>
       <header className="group-head">
         <div className="title-row"><h1>{group.name}</h1><StatusBadge status={status} /></div>
-        <ul className="facts">
-          <li><Icon name="calendar" />{formatDate(group.exchangeDate)}<span className="hint">{countdown(group.exchangeDate)}</span></li>
-          <li><Icon name="wallet" />Up to {formatInr(group.budgetInr)}</li>
-          <li><Icon name="people" />{group.memberCount} {group.memberCount === 1 ? 'person' : 'people'}</li>
-        </ul>
+        <dl className="facts">
+          <div><dt>Exchange</dt><dd>{formatDate(group.exchangeDate)} <span className="hint">{countdown(group.exchangeDate)}</span></dd></div>
+          <div><dt>Budget</dt><dd>Up to {formatInr(group.budgetInr)}</dd></div>
+        </dl>
       </header>
       <div className="layout">
         <div className="stack">
@@ -66,7 +64,7 @@ export function GroupPage() {
         </div>
         <div className="stack">
           {group.isOwner && status === 'OPEN' && (
-            <section className="card"><h2>Invite people</h2><InviteCard group={group} /></section>
+            <section className="block"><h2>Invite people</h2><InviteCard group={group} /></section>
           )}
           <MemberList group={group} />
         </div>
@@ -91,7 +89,7 @@ function DrawPanel({ group, status, failureReason }: { group: Group; status: Gro
 
   if (status === 'DRAWING') {
     return (
-      <section className="card draw">
+      <section className="draw">
         <h2>Drawing names</h2>
         <div className="progress" aria-hidden="true" />
         <p className="lede" role="status">Drawing names. This takes a few seconds.</p>
@@ -100,7 +98,7 @@ function DrawPanel({ group, status, failureReason }: { group: Group; status: Gro
   }
   if (!group.isOwner) {
     return (
-      <section className="card draw">
+      <section className="draw">
         <h2>{status === 'FAILED' ? 'The draw didn’t work' : 'You’re in'}</h2>
         <p className="lede">{status === 'FAILED' ? 'Your organiser can try again.'
           : 'Waiting for your organiser to draw names. Add your wishlist in the meantime.'}</p>
@@ -109,13 +107,13 @@ function DrawPanel({ group, status, failureReason }: { group: Group; status: Gro
   }
   const missing = MIN_MEMBERS - group.memberCount
   return (
-    <section className="card draw">
+    <section className="draw">
       <h2>{missing > 0 ? 'Waiting for people to join' : 'Ready to draw'}</h2>
       {status === 'FAILED' && <p className="error-note">{failureReason ?? 'The draw failed.'}</p>}
       <p className="lede">{missing > 0 ? `You need ${missing} more ${missing === 1 ? 'person' : 'people'} before you can draw.`
         : 'Once you draw, nobody else can join. You’ll see your own match and no one else’s.'}</p>
       <button type="button" disabled={missing > 0 || draw.isPending} onClick={() => draw.mutate()}>
-        <Icon name="shuffle" />{status === 'FAILED' ? 'Draw again' : 'Draw names'}
+        {status === 'FAILED' ? 'Draw again' : 'Draw names'}
       </button>
       <ErrorNote error={draw.error} />
     </section>

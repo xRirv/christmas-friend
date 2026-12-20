@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { SubmitEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError, useApi } from '../api'
-import { Icon } from '../components/Icon'
 import { ErrorNote, Field } from '../components/ui'
 
 export function JoinPage() {
@@ -27,12 +26,12 @@ export function JoinPage() {
 
   return (
     <main className="narrow">
-      <Link className="back" to="/"><Icon name="back" size={16} />My groups</Link>
+      <Link className="back" to="/">My groups</Link>
       <div>
         <h1>Join with a code</h1>
         <p className="lede">Your organiser has a six-character code for the group.</p>
       </div>
-      <form className="card" onSubmit={submit}>
+      <form onSubmit={submit}>
         <Field id="joinCode" label="Join code" className="code-input" required minLength={6} maxLength={6}
           autoComplete="off" autoCapitalize="characters" spellCheck={false} defaultValue={params.get('code') ?? ''}
           error={fields.joinCode && 'Check the code and try again.'} />

@@ -4,8 +4,7 @@ import { useAuth } from 'react-oidc-context'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { ApiError } from './api'
 import { useSignOut } from './auth'
-import { Logo } from './components/Icon'
-import { Avatar, Loading } from './components/ui'
+import { Loading } from './components/ui'
 import { CreateGroupPage } from './pages/CreateGroupPage'
 import { GroupPage } from './pages/GroupPage'
 import { GroupsPage } from './pages/GroupsPage'
@@ -43,8 +42,8 @@ export function App() {
       <BrowserRouter>
         <header className="topbar">
           <div className="topbar-inner">
-            <Link to="/" className="brand"><Logo /></Link>
-            <span className="who"><Avatar name={email} /><span className="who-email">{email}</span></span>
+            <Link to="/" className="brand">Christmas Friend</Link>
+            <span className="who">{email}</span>
             <button type="button" className="link" onClick={() => void signOut()}>Sign out</button>
           </div>
         </header>

@@ -10,7 +10,7 @@ export function WishlistEditor({ groupId }: { groupId: string }) {
   const api = useApi()
   const me = useQuery({ queryKey: ['me', groupId], queryFn: () => api.getMe(groupId) })
   return (
-    <section className="card">
+    <section className="block">
       <h2>My wishlist</h2>
       <p className="hint">Only the person gifting you sees this. You can edit it any time.</p>
       <ErrorNote error={me.error} />

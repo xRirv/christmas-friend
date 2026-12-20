@@ -1,8 +1,7 @@
 import type { InputHTMLAttributes, ReactNode } from 'react'
 import { useState } from 'react'
-import { dateParts, inviteMessage } from '../format'
+import { inviteMessage } from '../format'
 import type { Group, GroupStatus } from '../types'
-import { Icon } from './Icon'
 
 const STATUS_LABEL: Record<GroupStatus, string> = {
   OPEN: 'Open to join',
@@ -12,7 +11,7 @@ const STATUS_LABEL: Record<GroupStatus, string> = {
 }
 
 export function StatusBadge({ status }: { status: GroupStatus }) {
-  return <span className={`badge badge-${status.toLowerCase()}`}>{STATUS_LABEL[status]}</span>
+  return <span className={`status status-${status.toLowerCase()}`}>{STATUS_LABEL[status]}</span>
 }
 
 export function ErrorNote({ error }: { error: Error | null }) {
@@ -20,7 +19,7 @@ export function ErrorNote({ error }: { error: Error | null }) {
 }
 
 export function Loading({ children }: { children: ReactNode }) {
-  return <p className="loading" role="status"><span className="spinner" aria-hidden="true" />{children}</p>
+  return <p className="loading" role="status">{children}</p>
 }
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -41,17 +40,9 @@ export function Field({ id, label, hint, error, ...input }: FieldProps) {
   )
 }
 
-export function DateTile({ date }: { date: string }) {
-  const { day, month } = dateParts(date)
-  return <span className="date-tile" aria-hidden="true"><span>{month}</span><strong>{day}</strong></span>
-}
-
-/** Initials on one of five tints, chosen by name so a person keeps the same colour. */
-export function Avatar({ name }: { name: string }) {
-  const words = name.trim().split(/\s+/)
-  const initials = [words[0], words.length > 1 ? words[words.length - 1] : ''].map((w) => [...w][0] ?? '').join('')
-  const tint = [...name].reduce((sum, c) => sum + (c.codePointAt(0) ?? 0), 0) % 5
-  return <span className={`avatar tint-${tint}`} aria-hidden="true">{initials.toUpperCase()}</span>
+/** Covers a name. Always the same width, so its length gives nothing away. */
+export function Redacted() {
+  return <span className="redacted"><span className="visually-hidden">hidden</span></span>
 }
 
 /** The join code, with a message ready to paste into a class or hostel chat. */
@@ -70,13 +61,10 @@ export function InviteCard({ group }: { group: Group }) {
 
   return (
     <div className="invite">
-      <div className="code-box">
-        <span className="hint">Join code</span>
-        <strong className="join-code">{group.joinCode}</strong>
-      </div>
+      <p className="hint">Join code</p>
+      <strong className="join-code">{group.joinCode}</strong>
       <button type="button" className="secondary" onClick={() => void copyMessage()}>
-        <Icon name={copy === 'copied' ? 'check' : 'copy'} />
-        {copy === 'copied' ? 'Invite message copied' : 'Copy invite message'}
+        {copy === 'copied' ? 'Copied. Paste it in your chat' : 'Copy invite message'}
       </button>
       {copy === 'failed' && (
         <label className="field">Copying was blocked. Select and copy this instead:

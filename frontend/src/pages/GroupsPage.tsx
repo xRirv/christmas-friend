@@ -2,9 +2,8 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useApi } from '../api'
-import { Icon } from '../components/Icon'
-import { DateTile, ErrorNote, Loading, StatusBadge } from '../components/ui'
-import { countdown, formatInr } from '../format'
+import { ErrorNote, Loading, StatusBadge } from '../components/ui'
+import { formatDate, formatInr } from '../format'
 
 export function GroupsPage() {
   const api = useApi()
@@ -31,8 +30,7 @@ export function GroupsPage() {
       <ErrorNote error={groups.error} />
       {groups.isPending && <Loading>Loading your groups…</Loading>}
       {isEmpty && (
-        <section className="card empty">
-          <span className="empty-mark"><Icon name="gift" size={28} /></span>
+        <section className="empty">
           <h2>You’re not in a group yet</h2>
           <p className="lede">Start one for your class, hostel or team, or join with a code someone sent you.</p>
           <div className="actions">
@@ -45,14 +43,10 @@ export function GroupsPage() {
         {groups.data?.content.map((g) => (
           <li key={g.id}>
             <Link to={`/groups/${g.id}`}>
-              <DateTile date={g.exchangeDate} />
-              <span className="group-text">
-                <span className="group-name">{g.name}</span>
-                <span className="hint">
-                  {countdown(g.exchangeDate)} · {formatInr(g.budgetInr)} · {g.memberCount}{' '}
-                  {g.memberCount === 1 ? 'person' : 'people'}{g.isOwner && ' · Organiser'}
-                </span>
-              </span>
+              <span className="group-name">{g.name}{g.isOwner && <span className="hint"> You organise this</span>}</span>
+              <span>{formatDate(g.exchangeDate)}</span>
+              <span>{formatInr(g.budgetInr)}</span>
+              <span>{g.memberCount} {g.memberCount === 1 ? 'person' : 'people'}</span>
               <StatusBadge status={g.status} />
             </Link>
           </li>
