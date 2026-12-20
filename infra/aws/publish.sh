@@ -53,11 +53,18 @@ fi
 url=$(aws apigatewayv2 get-api --api-id "$api" --query ApiEndpoint --output text)
 
 echo "4/5 Cognito return addresses"
-# This call replaces every setting it supports, so it starts from the current ones.
+# This call resets any setting left out, so it sends back the current ones. AWS returns extra
+# fields that it does not accept as input, hence the list.
 aws cognito-idp describe-user-pool-client --user-pool-id $COGNITO_POOL --client-id $COGNITO_CLIENT_ID \
   --query UserPoolClient --output json |
   jq --arg local "$LOCAL_URL" --arg live "$url/" \
-    'del(.ClientSecret, .LastModifiedDate, .CreationDate) | .CallbackURLs = [$local, $live] | .LogoutURLs = [$local, $live]' \
+    'with_entries(select(.key | IN("UserPoolId", "ClientId", "ClientName", "RefreshTokenValidity",
+       "AccessTokenValidity", "IdTokenValidity", "TokenValidityUnits", "ReadAttributes", "WriteAttributes",
+       "ExplicitAuthFlows", "SupportedIdentityProviders", "DefaultRedirectURI", "AllowedOAuthFlows",
+       "AllowedOAuthScopes", "AllowedOAuthFlowsUserPoolClient", "AnalyticsConfiguration",
+       "PreventUserExistenceErrors", "EnableTokenRevocation", "EnablePropagateAdditionalUserContextData",
+       "AuthSessionValidity", "RefreshTokenRotation")))
+     | .CallbackURLs = [$local, $live] | .LogoutURLs = [$local, $live]' \
   > /tmp/client.json
 aws cognito-idp update-user-pool-client --cli-input-json file:///tmp/client.json \
   --query UserPoolClient.CallbackURLs --output text
