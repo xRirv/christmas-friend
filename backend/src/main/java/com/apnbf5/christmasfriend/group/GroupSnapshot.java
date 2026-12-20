@@ -9,18 +9,23 @@ import java.util.UUID;
  * GroupDto.forViewer turns it into what one caller is allowed to see.
  */
 public record GroupSnapshot(UUID id, String name, String joinCode, int budgetInr, LocalDate exchangeDate,
-                            GroupStatus status, String ownerSub, List<SnapshotMember> members) {
+                            GroupStatus status, List<SnapshotMember> members) {
 
-    public record SnapshotMember(UUID id, String userSub, String displayName) {
+    public record SnapshotMember(UUID id, String userSub, String displayName, boolean organiser) {
     }
 
     public static GroupSnapshot of(ExchangeGroup g, List<Member> members) {
         return new GroupSnapshot(g.getId(), g.getName(), g.getJoinCode(), g.getBudgetInr(), g.getExchangeDate(),
-                g.getStatus(), g.getOwnerSub(),
-                members.stream().map(m -> new SnapshotMember(m.getId(), m.getUserSub(), m.getDisplayName())).toList());
+                g.getStatus(), members.stream()
+                        .map(m -> new SnapshotMember(m.getId(), m.getUserSub(), m.getDisplayName(), m.isOrganiser()))
+                        .toList());
     }
 
     public boolean hasMember(String sub) {
         return members.stream().anyMatch(m -> m.userSub().equals(sub));
+    }
+
+    public boolean hasOrganiser(String sub) {
+        return members.stream().anyMatch(m -> m.organiser() && m.userSub().equals(sub));
     }
 }

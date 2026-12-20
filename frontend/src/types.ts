@@ -1,19 +1,26 @@
 export type GroupStatus = 'OPEN' | 'DRAWING' | 'DRAWN' | 'FAILED'
 
+export interface GroupMember {
+  id: string
+  displayName: string
+  isOrganiser: boolean
+}
+
 export interface GroupSummary {
   id: string
   name: string
   budgetInr: number
   exchangeDate: string
   status: GroupStatus
+  /** True when the signed-in person is an organiser of this group. */
   isOwner: boolean
   memberCount: number
 }
 
 export interface Group extends GroupSummary {
-  /** Only sent to the organiser. */
+  /** Only sent to organisers. */
   joinCode?: string
-  members: { id: string; displayName: string }[]
+  members: GroupMember[]
 }
 
 export interface Page<T> {

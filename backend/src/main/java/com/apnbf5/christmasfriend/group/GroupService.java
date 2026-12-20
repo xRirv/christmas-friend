@@ -54,7 +54,9 @@ public class GroupService {
         }
         ExchangeGroup group = groups.save(new ExchangeGroup(request.name(), unusedJoinCode(), request.budgetInr(),
                 request.exchangeDate(), sub, clock.instant()));
-        members.save(new Member(group.getId(), sub, request.displayName(), clock.instant()));
+        Member creator = new Member(group.getId(), sub, request.displayName(), clock.instant());
+        creator.setOrganiser(true);
+        members.save(creator);
         return view(group, sub);
     }
 
@@ -103,29 +105,76 @@ public class GroupService {
 
     @Transactional
     public void removeMember(UUID groupId, UUID memberId, String sub) {
-        ExchangeGroup group = groups.findByIdForUpdate(groupId).orElseThrow(GroupService::groupNotFound);
-        requireOwner(group, sub);
+        ExchangeGroup group = lock(groupId);
+        requireOrganiser(group, sub);
         if (group.getStatus() != GroupStatus.OPEN) {
             throw new ConflictException("Members can only be removed while the group is open.");
         }
-        Member member = members.findByIdAndGroupId(memberId, groupId)
-                .orElseThrow(() -> new NotFoundException("Member not found."));
-        if (group.isOwnedBy(member.getUserSub())) {
-            throw new ConflictException("The organiser cannot be removed from the group.");
+        Member member = memberOf(groupId, memberId);
+        if (member.isOrganiser()) {
+            throw new ConflictException("Organisers cannot be removed from the group.");
         }
         members.delete(member);
         events.publishEvent(new GroupChanged(groupId));
     }
 
-    /** Non-members get 404 so the group's existence does not leak; members who are not the owner get 403. */
-    public void requireOwner(ExchangeGroup group, String sub) {
-        if (group.isOwnedBy(sub)) {
-            return;
+    @Transactional
+    public void makeOrganiser(UUID groupId, UUID memberId, String sub) {
+        requireOrganiser(lock(groupId), sub);
+        memberOf(groupId, memberId).setOrganiser(true);
+        events.publishEvent(new GroupChanged(groupId));
+    }
+
+    /** The caller keeps their own role, so a group is never left without an organiser. */
+    @Transactional
+    public void removeOrganiser(UUID groupId, UUID memberId, String sub) {
+        ExchangeGroup group = lock(groupId);
+        requireOrganiser(group, sub);
+        Member member = memberOf(groupId, memberId);
+        if (member.getUserSub().equals(sub)) {
+            throw new ConflictException("You cannot remove your own organiser role.");
         }
-        if (!members.existsByGroupIdAndUserSub(group.getId(), sub)) {
-            throw groupNotFound();
+        if (group.wasCreatedBy(member.getUserSub())) {
+            throw new ConflictException("The person who created the group stays an organiser.");
         }
-        throw new ForbiddenException("Only the organiser can do this.");
+        member.setOrganiser(false);
+        events.publishEvent(new GroupChanged(groupId));
+    }
+
+    /** Leaving is closed once the draw starts: it would break the loop and leave someone without a gift. */
+    @Transactional
+    public void leave(UUID groupId, String sub) {
+        ExchangeGroup group = lock(groupId);
+        Member me = membership(groupId, sub);
+        if (group.getStatus() != GroupStatus.OPEN) {
+            throw new ConflictException("You cannot leave after the draw has started.");
+        }
+        boolean lastPerson = members.countByGroupId(groupId) == 1;
+        if (!lastPerson && me.isOrganiser()
+                && !members.existsByGroupIdAndOrganiserTrueAndIdNot(groupId, me.getId())) {
+            throw new ConflictException("Make someone else an organiser before you leave.");
+        }
+        members.delete(me);
+        if (lastPerson) {
+            groups.delete(group);
+        }
+        events.publishEvent(new GroupChanged(groupId));
+    }
+
+    /** Non-members get 404 so the group's existence does not leak; members who are not organisers get 403. */
+    public void requireOrganiser(ExchangeGroup group, String sub) {
+        if (!membership(group.getId(), sub).isOrganiser()) {
+            throw new ForbiddenException("Only an organiser can do this.");
+        }
+    }
+
+    private ExchangeGroup lock(UUID groupId) {
+        return groups.findByIdForUpdate(groupId).orElseThrow(GroupService::groupNotFound);
+    }
+
+    private Member memberOf(UUID groupId, UUID memberId) {
+        return members.findByIdAndGroupId(memberId, groupId)
+                .orElseThrow(() -> new NotFoundException("Member not found."));
     }
 
     private Member membership(UUID groupId, String sub) {

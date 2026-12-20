@@ -4,6 +4,7 @@ import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -152,6 +153,47 @@ class CoreFlowIntegrationTest {
                 .isEqualTo("DRAWN");
         assertThat((int) JsonPath.read(call(get("/api/v1/groups"), "ravi", null).getContentAsString(),
                 "$.page.totalElements")).isEqualTo(1);
+    }
+
+    @Test
+    void organisers_canShareTheRoleAndLeave_untilTheDraw() throws Exception {
+        String group = createGroup("creator");
+        String url = "/api/v1/groups/" + JsonPath.read(group, "$.id");
+        String code = JsonPath.read(group, "$.joinCode");
+        assertThat(join(code, "helper")).isEqualTo(200);
+        assertThat(join(code, "guest")).isEqualTo(200);
+        String helper = JsonPath.read(call(get(url + "/me"), "helper", null).getContentAsString(), "$.id");
+        String creator = JsonPath.read(call(get(url + "/me"), "creator", null).getContentAsString(), "$.id");
+        String helperRole = url + "/members/" + helper + "/organiser";
+
+        assertThat(call(delete(url + "/me"), "creator", null).getStatus()).as("only organiser").isEqualTo(409);
+        assertThat(call(put(helperRole), "guest", null).getStatus()).as("not an organiser").isEqualTo(403);
+        assertThat(call(put(helperRole), "stranger", null).getStatus()).isEqualTo(404);
+        assertThat((boolean) JsonPath.read(call(get(url), "helper", null).getContentAsString(), "$.isOwner")).isFalse();
+        assertThat(call(put(helperRole), "creator", null).getStatus()).isEqualTo(204);
+
+        // The cached group must show the new role, join code included.
+        String seen = call(get(url), "helper", null).getContentAsString();
+        assertThat((boolean) JsonPath.read(seen, "$.isOwner")).isTrue();
+        assertThat((String) JsonPath.read(seen, "$.joinCode")).isEqualTo(code);
+        assertThat((boolean) JsonPath.read(call(get("/api/v1/groups"), "helper", null).getContentAsString(),
+                "$.content[0].isOwner")).isTrue();
+        assertThat(call(delete(url + "/members/" + creator + "/organiser"), "helper", null).getStatus())
+                .as("the creator keeps the role").isEqualTo(409);
+
+        assertThat(call(delete(url + "/me"), "creator", null).getStatus()).isEqualTo(204);
+        assertThat(call(get(url), "creator", null).getStatus()).isEqualTo(404);
+        assertThat(join(code, "third")).isEqualTo(200);
+        assertThat(call(post(url + "/draw"), "helper", null).getStatus()).as("promoted organiser").isEqualTo(202);
+        await().atMost(20, SECONDS).until(() -> statusOf(url, "guest").equals("DRAWN"));
+        assertThat(call(delete(url + "/me"), "guest", null).getStatus()).as("after the draw").isEqualTo(409);
+
+        String alone = createGroup("solo");
+        String aloneUrl = "/api/v1/groups/" + JsonPath.read(alone, "$.id");
+        assertThat(call(get(aloneUrl), "solo", null).getStatus()).isEqualTo(200);
+        assertThat(call(delete(aloneUrl + "/me"), "solo", null).getStatus()).isEqualTo(204);
+        assertThat(call(get(aloneUrl), "solo", null).getStatus()).isEqualTo(404);
+        assertThat(join(JsonPath.read(alone, "$.joinCode"), "late")).as("the group is gone").isEqualTo(404);
     }
 
     @Test

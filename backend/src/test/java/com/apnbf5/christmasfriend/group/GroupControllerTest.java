@@ -55,7 +55,7 @@ class GroupControllerTest {
 
     private static GroupDto dto(String joinCode) {
         return new GroupDto(ID, "Hostel B", joinCode, 500, LocalDate.of(2026, 12, 24), GroupStatus.OPEN,
-                joinCode != null, 1, List.of(new GroupDto.MemberSummary(UUID.randomUUID(), "Asha")));
+                joinCode != null, 1, List.of(new GroupDto.MemberSummary(UUID.randomUUID(), "Asha", joinCode != null)));
     }
 
     @Test
@@ -143,5 +143,19 @@ class GroupControllerTest {
         mvc.perform(delete("/api/v1/groups/{id}/members/{m}", ID, member).with(user()))
                 .andExpect(status().isNoContent());
         verify(service).removeMember(ID, member, "user-1");
+    }
+
+    @Test
+    void organiserRoleAndLeave_return204_andNeedAToken() throws Exception {
+        UUID member = UUID.randomUUID();
+        String role = "/api/v1/groups/{id}/members/{m}/organiser";
+        mvc.perform(put(role, ID, member).with(user())).andExpect(status().isNoContent());
+        verify(service).makeOrganiser(ID, member, "user-1");
+        mvc.perform(delete(role, ID, member).with(user())).andExpect(status().isNoContent());
+        verify(service).removeOrganiser(ID, member, "user-1");
+        mvc.perform(delete("/api/v1/groups/{id}/me", ID).with(user())).andExpect(status().isNoContent());
+        verify(service).leave(ID, "user-1");
+        mvc.perform(put(role, ID, member)).andExpect(status().isUnauthorized());
+        mvc.perform(delete("/api/v1/groups/{id}/me", ID)).andExpect(status().isUnauthorized());
     }
 }

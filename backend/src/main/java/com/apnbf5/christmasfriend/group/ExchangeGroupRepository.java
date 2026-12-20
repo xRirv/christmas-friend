@@ -35,10 +35,10 @@ public interface ExchangeGroupRepository extends JpaRepository<ExchangeGroup, UU
     @Query(value = """
             select new com.apnbf5.christmasfriend.group.dto.GroupSummaryDto(
                 g.id, g.name, g.budgetInr, g.exchangeDate, g.status,
-                case when g.ownerSub = :sub then true else false end,
+                me.organiser,
                 (select count(m) from Member m where m.groupId = g.id))
-            from ExchangeGroup g
-            where exists (select 1 from Member me where me.groupId = g.id and me.userSub = :sub)
+            from ExchangeGroup g join Member me on me.groupId = g.id
+            where me.userSub = :sub
             order by g.createdAt desc, g.id
             """,
             countQuery = "select count(m) from Member m where m.userSub = :sub")

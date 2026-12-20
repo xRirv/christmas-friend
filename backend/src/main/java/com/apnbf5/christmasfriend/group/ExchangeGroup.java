@@ -45,7 +45,7 @@ public class ExchangeGroup {
         this.status = GroupStatus.OPEN;
     }
 
-    public boolean isOwnedBy(String sub) {
+    public boolean wasCreatedBy(String sub) {
         return ownerSub.equals(sub);
     }
 

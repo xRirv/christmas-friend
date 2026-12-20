@@ -72,4 +72,22 @@ public class GroupController {
     void removeMember(@PathVariable UUID id, @PathVariable UUID memberId) {
         service.removeMember(id, memberId, currentUser.sub());
     }
+
+    @PutMapping("/{id}/members/{memberId}/organiser")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void makeOrganiser(@PathVariable UUID id, @PathVariable UUID memberId) {
+        service.makeOrganiser(id, memberId, currentUser.sub());
+    }
+
+    @DeleteMapping("/{id}/members/{memberId}/organiser")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void removeOrganiser(@PathVariable UUID id, @PathVariable UUID memberId) {
+        service.removeOrganiser(id, memberId, currentUser.sub());
+    }
+
+    @DeleteMapping("/{id}/me")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void leave(@PathVariable UUID id) {
+        service.leave(id, currentUser.sub());
+    }
 }

@@ -16,4 +16,6 @@ public interface MemberRepository extends JpaRepository<Member, UUID> {
     boolean existsByGroupIdAndUserSub(UUID groupId, String userSub);
 
     long countByGroupId(UUID groupId);
+
+    boolean existsByGroupIdAndOrganiserTrueAndIdNot(UUID groupId, UUID id);
 }

@@ -62,6 +62,7 @@ class GroupServiceTest {
     private static Member member(String sub) {
         Member m = new Member(ID, sub, "Name " + sub, NOW);
         ReflectionTestUtils.setField(m, "id", UUID.randomUUID());
+        m.setOrganiser(sub.equals("owner"));
         return m;
     }
 
@@ -152,7 +153,7 @@ class GroupServiceTest {
     @Test
     void removeMember_owner_deletesMember() {
         Member target = member("user-2");
-        when(groups.findByIdForUpdate(ID)).thenReturn(Optional.of(group));
+        lockedGroupWith(member("owner"));
         when(members.findByIdAndGroupId(target.getId(), ID)).thenReturn(Optional.of(target));
         service.removeMember(ID, target.getId(), "owner");
         verify(members).delete(target);
@@ -162,17 +163,108 @@ class GroupServiceTest {
     @Test
     void removeMember_organiser_conflicts() {
         Member owner = member("owner");
-        when(groups.findByIdForUpdate(ID)).thenReturn(Optional.of(group));
+        lockedGroupWith(owner);
         when(members.findByIdAndGroupId(owner.getId(), ID)).thenReturn(Optional.of(owner));
         assertThatThrownBy(() -> service.removeMember(ID, owner.getId(), "owner"))
                 .isInstanceOf(ConflictException.class);
     }
 
     @Test
-    void requireOwner_memberGetsForbidden_strangerGetsNotFound() {
-        when(members.existsByGroupIdAndUserSub(ID, "user-2")).thenReturn(true);
-        when(members.existsByGroupIdAndUserSub(ID, "stranger")).thenReturn(false);
-        assertThatThrownBy(() -> service.requireOwner(group, "user-2")).isInstanceOf(ForbiddenException.class);
-        assertThatThrownBy(() -> service.requireOwner(group, "stranger")).isInstanceOf(NotFoundException.class);
+    void requireOrganiser_memberGetsForbidden_strangerGetsNotFound() {
+        when(members.findByGroupIdAndUserSub(ID, "user-2")).thenReturn(Optional.of(member("user-2")));
+        when(members.findByGroupIdAndUserSub(ID, "stranger")).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> service.requireOrganiser(group, "user-2")).isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> service.requireOrganiser(group, "stranger")).isInstanceOf(NotFoundException.class);
+    }
+
+    /** The group is found under lock, and the given member is the caller. */
+    private void lockedGroupWith(Member caller) {
+        when(groups.findByIdForUpdate(ID)).thenReturn(Optional.of(group));
+        when(members.findByGroupIdAndUserSub(ID, caller.getUserSub())).thenReturn(Optional.of(caller));
+    }
+
+    @Test
+    void makeOrganiser_byOrganiser_promotesMember() {
+        Member target = member("user-2");
+        lockedGroupWith(member("owner"));
+        when(members.findByIdAndGroupId(target.getId(), ID)).thenReturn(Optional.of(target));
+        service.makeOrganiser(ID, target.getId(), "owner");
+        assertThat(target.isOrganiser()).isTrue();
+        verify(events).publishEvent(new GroupChanged(ID));
+    }
+
+    @Test
+    void makeOrganiser_byPlainMember_isForbidden() {
+        Member caller = member("user-2");
+        lockedGroupWith(caller);
+        assertThatThrownBy(() -> service.makeOrganiser(ID, caller.getId(), "user-2"))
+                .isInstanceOf(ForbiddenException.class);
+        assertThat(caller.isOrganiser()).isFalse();
+    }
+
+    @Test
+    void removeOrganiser_promotedMember_losesRole() {
+        Member target = member("user-2");
+        target.setOrganiser(true);
+        lockedGroupWith(member("owner"));
+        when(members.findByIdAndGroupId(target.getId(), ID)).thenReturn(Optional.of(target));
+        service.removeOrganiser(ID, target.getId(), "owner");
+        assertThat(target.isOrganiser()).isFalse();
+    }
+
+    @Test
+    void removeOrganiser_creatorOrSelf_conflicts() {
+        Member creator = member("owner");
+        Member promoted = member("user-2");
+        promoted.setOrganiser(true);
+        lockedGroupWith(promoted);
+        when(members.findByIdAndGroupId(creator.getId(), ID)).thenReturn(Optional.of(creator));
+        when(members.findByIdAndGroupId(promoted.getId(), ID)).thenReturn(Optional.of(promoted));
+        assertThatThrownBy(() -> service.removeOrganiser(ID, creator.getId(), "user-2"))
+                .isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> service.removeOrganiser(ID, promoted.getId(), "user-2"))
+                .isInstanceOf(ConflictException.class);
+        assertThat(creator.isOrganiser()).isTrue();
+        assertThat(promoted.isOrganiser()).isTrue();
+    }
+
+    @Test
+    void leave_member_isDeletedAndGroupStays() {
+        Member me = member("user-2");
+        lockedGroupWith(me);
+        when(members.countByGroupId(ID)).thenReturn(3L);
+        service.leave(ID, "user-2");
+        verify(members).delete(me);
+        verify(groups, never()).delete(any());
+        verify(events).publishEvent(new GroupChanged(ID));
+    }
+
+    @Test
+    void leave_onlyOrganiser_mustPromoteSomeoneFirst() {
+        Member me = member("owner");
+        lockedGroupWith(me);
+        when(members.countByGroupId(ID)).thenReturn(3L);
+        assertThatThrownBy(() -> service.leave(ID, "owner")).isInstanceOf(ConflictException.class);
+        verify(members, never()).delete(any());
+
+        when(members.existsByGroupIdAndOrganiserTrueAndIdNot(ID, me.getId())).thenReturn(true);
+        service.leave(ID, "owner");
+        verify(members).delete(me);
+    }
+
+    @Test
+    void leave_lastPerson_deletesGroup() {
+        lockedGroupWith(member("owner"));
+        when(members.countByGroupId(ID)).thenReturn(1L);
+        service.leave(ID, "owner");
+        verify(groups).delete(group);
+    }
+
+    @Test
+    void leave_drawStarted_conflicts() {
+        group.startDraw(NOW);
+        lockedGroupWith(member("user-2"));
+        assertThatThrownBy(() -> service.leave(ID, "user-2")).isInstanceOf(ConflictException.class);
+        verify(members, never()).delete(any());
     }
 }

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router'
 import { useApi } from '../api'
+import { LeaveGroup } from '../components/LeaveGroup'
 import { MemberList } from '../components/MemberList'
 import { RevealCard } from '../components/RevealCard'
 import { Shuffle } from '../components/Shuffle'
@@ -68,6 +69,7 @@ export function GroupPage() {
             <section className="block"><h2>Invite people</h2><InviteCard group={group} /></section>
           )}
           <MemberList group={group} />
+          <LeaveGroup group={group} />
         </div>
       </div>
     </main>
@@ -102,8 +104,8 @@ function DrawPanel({ group, status, failureReason }: { group: Group; status: Gro
     return (
       <section className="draw">
         <h2>{status === 'FAILED' ? 'The draw didn’t work' : 'You’re in'}</h2>
-        <p className="lede">{status === 'FAILED' ? 'Your organiser can try again.'
-          : 'Waiting for your organiser to draw names. Add your wishlist in the meantime.'}</p>
+        <p className="lede">{status === 'FAILED' ? 'An organiser can try again.'
+          : 'Waiting for an organiser to draw names. Add your wishlist in the meantime.'}</p>
       </section>
     )
   }

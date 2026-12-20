@@ -57,7 +57,7 @@ public class DrawService {
     @Transactional
     public DrawStatusDto requestDraw(UUID groupId, String sub) {
         ExchangeGroup group = groups.findByIdForUpdate(groupId).orElseThrow(GroupService::groupNotFound);
-        groupService.requireOwner(group, sub);
+        groupService.requireOrganiser(group, sub);
         if (!group.canStartDraw()) {
             throw new ConflictException("The draw has already started or finished.");
         }

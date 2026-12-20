@@ -18,6 +18,7 @@ public class Member {
     private String displayName;
     private String wishlist = "";
     private Instant joinedAt;
+    private boolean organiser;
 
     protected Member() {
     }
@@ -31,6 +32,14 @@ public class Member {
 
     public void updateWishlist(String wishlist) {
         this.wishlist = wishlist;
+    }
+
+    public void setOrganiser(boolean organiser) {
+        this.organiser = organiser;
+    }
+
+    public boolean isOrganiser() {
+        return organiser;
     }
 
     public UUID getId() {

@@ -68,7 +68,8 @@ Cached reads (Redis): GET group details + member list, GET my assignment
 ```
 POST   /api/v1/groups                          {name, budgetInr, exchangeDate, displayName} → 201 GroupDto
 GET    /api/v1/groups                          my groups (owned + joined), paged
-GET    /api/v1/groups/{id}                     GroupDto {id,name,joinCode*,budgetInr,exchangeDate,status,isOwner,memberCount,members[{id,displayName}]}
+GET    /api/v1/groups/{id}                     GroupDto {id,name,joinCode*,budgetInr,exchangeDate,status,isOwner,memberCount,members[{id,displayName,isOrganiser}]}
+                                               (isOwner = the caller is an organiser)
                                                (*joinCode only shown to the owner)
 POST   /api/v1/groups/join                     {joinCode, displayName} → 200 GroupDto (409 if already a member or not OPEN)
 PUT    /api/v1/groups/{id}/me/wishlist         {wishlist} → 200
@@ -77,6 +78,9 @@ POST   /api/v1/groups/{id}/draw                owner only → 202 {status:"DRAWI
 GET    /api/v1/groups/{id}/status              {status, failureReason?}   (polled every 2 s while DRAWING)
 GET    /api/v1/groups/{id}/assignment          {receiverDisplayName, receiverWishlist, budgetInr, exchangeDate} (404 until DRAWN)
 DELETE /api/v1/groups/{id}/members/{memberId}  owner only, OPEN only → 204
+PUT    /api/v1/groups/{id}/members/{memberId}/organiser   organisers only → 204 (a group can have several)
+DELETE /api/v1/groups/{id}/members/{memberId}/organiser   organisers only, not yourself or the creator → 204
+DELETE /api/v1/groups/{id}/me                  leave, OPEN only → 204 (409 if you are the only organiser; the last person deletes the group)
 POST   /api/v1/groups/{id}/exclusions          owner only {memberAId, memberBId} → 201   (nice-to-have)
 ```
 

@@ -50,6 +50,7 @@ export function Landing() {
             <div><dt>Can the organiser see the pairs?</dt><dd>No. Organisers see only their own match, the same as everyone else.</dd></div>
             <div><dt>Could two people draw each other?</dt><dd>No. The draw makes one loop through the whole group, so nobody swaps directly and nobody gets themselves.</dd></div>
             <div><dt>Does an odd number work?</dt><dd>Yes. Any group of three or more works.</dd></div>
+            <div><dt>Can I leave a group?</dt><dd>Yes, until names are drawn. After that, someone is relying on your gift.</dd></div>
             <div><dt>Can I change my wishlist after the draw?</dt><dd>Yes. The person buying for you sees the latest version.</dd></div>
           </dl>
         </section>

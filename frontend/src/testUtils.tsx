@@ -18,7 +18,7 @@ export function renderPage(element: ReactElement, path = '/', url = '/') {
   )
 }
 
-type Reply = { status?: number; body: unknown }
+type Reply = { status?: number; body?: unknown }
 
 /** Answers fetch by "METHOD /path" and fails the test on any call it does not know. */
 export function mockApi(routes: Record<string, Reply | (() => Reply)>) {
@@ -27,6 +27,7 @@ export function mockApi(routes: Record<string, Reply | (() => Reply)>) {
     const route = routes[key]
     if (!route) throw new Error(`Unexpected request: ${key}`)
     const { status = 200, body } = typeof route === 'function' ? route() : route
-    return new Response(JSON.stringify(body), { status })
+    // A 204 must not carry a body.
+    return new Response(status === 204 ? null : JSON.stringify(body), { status })
   })
 }

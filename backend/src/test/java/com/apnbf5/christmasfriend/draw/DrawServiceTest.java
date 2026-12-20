@@ -131,7 +131,7 @@ class DrawServiceTest {
     @Test
     void requestDraw_notOwner_isRejected() {
         groupExists();
-        doThrow(new ForbiddenException("no")).when(groupService).requireOwner(group, "other");
+        doThrow(new ForbiddenException("no")).when(groupService).requireOrganiser(group, "other");
         assertThatThrownBy(() -> service.requestDraw(ID, "other")).isInstanceOf(ForbiddenException.class);
         verifyNoInteractions(events);
     }

@@ -63,6 +63,12 @@ export function createApi(token: string | undefined) {
     removeMember: async (id: string, memberId: string) => {
       await send('DELETE', `/groups/${id}/members/${memberId}`)
     },
+    setOrganiser: async (id: string, memberId: string, organiser: boolean) => {
+      await send(organiser ? 'PUT' : 'DELETE', `/groups/${id}/members/${memberId}/organiser`)
+    },
+    leaveGroup: async (id: string) => {
+      await send('DELETE', `/groups/${id}/me`)
+    },
     startDraw: (id: string) => json<DrawStatus>('POST', `/groups/${id}/draw`),
     getStatus: (id: string) => json<DrawStatus>('GET', `/groups/${id}/status`),
     getAssignment: (id: string) => json<Assignment>('GET', `/groups/${id}/assignment`),

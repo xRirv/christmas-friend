@@ -18,7 +18,8 @@ import org.springframework.data.redis.serializer.RedisSerializationContext.Seria
 @EnableCaching
 public class CacheConfig implements CachingConfigurer {
 
-    public static final String GROUPS = "groups";
+    /** Change the suffix when GroupSnapshot changes, so a new version never reads old entries. */
+    public static final String GROUPS = "groups-v2";
     public static final String ASSIGNMENTS = "assignments";
 
     /** One typed JSON serializer per cache, so no class names are stored in or read from Redis. */
