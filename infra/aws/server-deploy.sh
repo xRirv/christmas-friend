@@ -47,6 +47,9 @@ docker build -q -t christmas-friend-backend -f backend/Dockerfile .
 docker build -q -t christmas-friend-nginx -f frontend/Dockerfile \
   --build-arg VITE_COGNITO_AUTHORITY="$ISSUER" --build-arg VITE_COGNITO_CLIENT_ID="$COGNITO_CLIENT_ID" \
   --build-arg VITE_COGNITO_DOMAIN="$COGNITO_DOMAIN" --build-arg VITE_REDIRECT_URI="$PUBLIC_URL/" .
+# Create the log group first: containers starting together would race to create it, and one would fail.
+group=$(aws logs create-log-group --log-group-name /christmas-friend 2>&1) ||
+  grep -q ResourceAlreadyExistsException <<<"$group" || { echo "$group"; exit 1; }
 docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.aws.yml \
   up -d --no-build --wait --wait-timeout 300
 docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.aws.yml ps --format '{{.Service}} {{.Status}}'
