@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Redacted } from './ui'
 
 const PEOPLE = ['Priya', 'Farhan', 'Meera', 'Ravi', 'Asha', 'Dev']
 
@@ -17,26 +16,41 @@ function drawLoop(): Map<string, string> {
 export function DrawDemo() {
   const [pairs, setPairs] = useState(drawLoop)
   const [round, setRound] = useState(0)
-  const [viewer, setViewer] = useState(PEOPLE[0])
+  const [viewer, setViewer] = useState<string | null>(null)
+
+  function drawAgain() {
+    setPairs(drawLoop())
+    setRound(round + 1)
+    setViewer(null)
+  }
+
   return (
     <section className="demo" aria-label="Try a sample draw">
-      <p className="demo-caption">A sample draw. Pick a person to see what they see.</p>
+      <p className="demo-caption">A sample draw. Click the ice to see who someone got.</p>
       <table>
         <thead><tr><th scope="col">Name</th><th scope="col">Is gifting</th></tr></thead>
         <tbody key={round} className={round > 0 ? 'is-drawn' : undefined}>
-          {PEOPLE.map((name) => (
-            <tr key={name} className={name === viewer ? 'is-viewer' : undefined}>
-              <th scope="row">
-                <button type="button" aria-pressed={name === viewer} onClick={() => setViewer(name)}>{name}</button>
-              </th>
-              <td>{name === viewer ? pairs.get(name) : <Redacted />}</td>
-            </tr>
-          ))}
+          {PEOPLE.map((name) => {
+            const melted = name === viewer
+            return (
+              <tr key={name} className={melted ? 'is-viewer' : undefined}>
+                <th scope="row">{name}</th>
+                <td>
+                  <button type="button" className="ice-button" onClick={() => setViewer(melted ? null : name)}
+                    aria-label={melted ? `${name} is gifting ${pairs.get(name)}. Freeze again` : `Melt the ice to see who ${name} is gifting`}>
+                    {melted && <span className="thawed">{pairs.get(name)}</span>}
+                    <span className={melted ? 'redacted is-melting' : 'redacted'} />
+                    {melted && <span className="steam"><i /><i /><i /><i /><i /><i /></span>}
+                  </button>
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
       <div className="demo-foot">
-        <p aria-live="polite">{viewer} is gifting {pairs.get(viewer)}.</p>
-        <button type="button" className="link" onClick={() => { setPairs(drawLoop()); setRound(round + 1) }}>Draw again</button>
+        <p aria-live="polite">{viewer ? `${viewer} only sees ${pairs.get(viewer)}.` : 'Everyone’s match is on ice.'}</p>
+        <button type="button" className="link" onClick={drawAgain}>Draw again</button>
       </div>
     </section>
   )

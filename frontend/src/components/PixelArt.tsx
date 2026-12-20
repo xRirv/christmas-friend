@@ -8,16 +8,35 @@ const COLOURS: Record<string, string> = {
 
 /** One character per pixel; a dot is transparent. */
 const SPRITES = {
-  hat: [
-    '........ww.',
-    '.......wwww',
-    '....rrrwwww',
-    '...rrrrrww.',
-    '..rrrrrrd..',
-    '.rrrrrrrd..',
-    '.rrrrrrrdd.',
-    'wwwwwwwwwww',
-    'wwwwwwwwwss',
+  skater: [
+    '...w...',
+    '..HHH..',
+    '.HHHHH.',
+    '.wwwww.',
+    '..CCk..',
+    '..CCC..',
+    '.TTTTT.',
+    'TTTTTCC',
+    'C.TTT..',
+    '..nnn..',
+    '..n.nn.',
+    '.nn..n.',
+    '.xx..xx',
+    'kkk.kkk',
+  ],
+  sleigh: [
+    '......................................x..x......x..x....',
+    '.....ww...............................xx.x......xx.x....',
+    '....rrrw...............................xxx.......xxx....',
+    '....wwww................................bbb.......bbb...',
+    'y...CCkC................................bbbr......bbr...',
+    'yy.wwwwrr.............................bbbb......bbbb....',
+    'rryrrrrrrCC...k.k.k.k.k.k.k.k.k.bbbbbbbb..bbbbbbbb......',
+    'rrrrrrrrrr.kkk.k.k.k.k.k.k.k.k.kbbbbbbb.kkbbbbbbb.......',
+    'rrrrrrrrrrr.....................bbbbbbb...bbbbbbb.......',
+    '.rrrrrrrrr.....................bb.....bb.bb.....bb......',
+    '..y....y......................bb......b.bb......b.......',
+    'yyyyyyyyyyyy............................................',
   ],
   cane: [
     '.rrww..',
@@ -182,7 +201,17 @@ export function PixelArt({ name, size = 3, className = '', colours, flip = false
   )
 }
 
-/** The wordmark, with a Santa hat on the C. */
+/** The wordmark: a large C wearing a tilted Santa hat. */
 export function Brand() {
-  return <><PixelArt name="hat" size={2} className="brand-hat" />Christmas Friend</>
+  return (
+    <>
+      <svg className="brand-hat" viewBox="0 0 34 26" width="34" height="26" aria-hidden="true">
+        <path fill="#d4213d" d="M4 19C5 9 12 2.500 20 3c4.500.3 7.500 3 9 7.500l-3.500 1.200c-1-2-2.300-3-4-3 2.500 3 3.500 6.500 3.500 10.300z" />
+        <path fill="#9c1029" d="M21.500 8.700c2.500 3 3.500 6.500 3.500 10.300h-4c.2-4-.8-7.500-3-10.500 1-.4 2.300-.3 3.500.2z" />
+        <rect x="1" y="17" width="27" height="7" rx="3.500" fill="#fff" />
+        <circle cx="28.500" cy="12.500" r="4" fill="#fff" />
+      </svg>
+      <span className="brand-c">C</span>hristmas Friend
+    </>
+  )
 }

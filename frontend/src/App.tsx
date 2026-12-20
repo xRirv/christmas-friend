@@ -7,6 +7,7 @@ import { useSignOut } from './auth'
 import { Brand } from './components/PixelArt'
 import { Snow, SnowToggle } from './components/Snow'
 import { Loading } from './components/ui'
+import { Village } from './components/Village'
 import { CreateGroupPage } from './pages/CreateGroupPage'
 import { GroupPage } from './pages/GroupPage'
 import { GroupsPage } from './pages/GroupsPage'
@@ -43,21 +44,24 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <Snow />
       <BrowserRouter>
-        <header className="topbar">
-          <div className="topbar-inner">
-            <Link to="/" className="brand"><Brand /></Link>
-            <span className="who">{email}</span>
-            <SnowToggle />
-            <button type="button" className="link" onClick={() => void signOut()}>Sign out</button>
-          </div>
-        </header>
-        <Routes>
-          <Route path="/" element={<GroupsPage />} />
-          <Route path="/new" element={<CreateGroupPage />} />
-          <Route path="/join" element={<JoinPage />} />
-          <Route path="/groups/:id" element={<GroupPage />} />
-          <Route path="*" element={<main><h1>Page not found</h1><Link to="/">Back to my groups</Link></main>} />
-        </Routes>
+        <div className="app">
+          <header className="topbar">
+            <div className="topbar-inner">
+              <Link to="/" className="brand"><Brand /></Link>
+              <span className="who">{email}</span>
+              <SnowToggle />
+              <button type="button" className="link" onClick={() => void signOut()}>Sign out</button>
+            </div>
+          </header>
+          <Routes>
+            <Route path="/" element={<GroupsPage />} />
+            <Route path="/new" element={<CreateGroupPage />} />
+            <Route path="/join" element={<JoinPage />} />
+            <Route path="/groups/:id" element={<GroupPage />} />
+            <Route path="*" element={<main><h1>Page not found</h1><Link to="/">Back to my groups</Link></main>} />
+          </Routes>
+          <Village />
+        </div>
       </BrowserRouter>
     </QueryClientProvider>
   )
